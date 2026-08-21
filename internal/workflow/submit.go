@@ -7,7 +7,6 @@ import (
 )
 
 func (c *Coordinator) Submit(ctx context.Context, id string, request model.SubmitSampleRequest) (model.Sample, model.CalibrationRun, error) {
-	ctx = context.WithoutCancel(ctx)
 	if err := ctx.Err(); err != nil {
 		return model.Sample{}, model.CalibrationRun{}, err
 	}
