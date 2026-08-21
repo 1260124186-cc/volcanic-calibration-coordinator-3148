@@ -28,15 +28,16 @@ type Sample struct {
 }
 
 type CalibrationRun struct {
-	ID        string    `json:"id"`
-	Station   string    `json:"station"`
-	Profile   string    `json:"profile"`
-	State     RunState  `json:"state"`
-	Stage     Stage     `json:"stage"`
-	Samples   []Sample  `json:"samples"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-	Summary   Summary   `json:"summary"`
+	ID         string    `json:"id"`
+	Station    string    `json:"station"`
+	Profile    string    `json:"profile"`
+	State      RunState  `json:"state"`
+	Stage      Stage     `json:"stage"`
+	Samples    []Sample  `json:"samples"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	Summary    Summary   `json:"summary"`
+	SealIntent bool      `json:"seal_intent"`
 }
 
 type Summary struct {

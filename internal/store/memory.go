@@ -44,3 +44,5 @@ func (m *Memory) Replace(value model.CalibrationRun) error {
 	m.runs[value.ID] = model.CloneRun(value)
 	return nil
 }
+
+func (m *Memory) SaveSealIntent(value model.CalibrationRun) error { return m.Replace(value) }
