@@ -10,6 +10,10 @@ const (
 	RunAborted RunState = "aborted"
 )
 
+type StateError struct{ ID string }
+
+func (e StateError) Error() string { return "calibration run " + e.ID + " is not active" }
+
 type Stage string
 
 const (

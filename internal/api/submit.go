@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"example.com/volcanic-calibration-coordinator/internal/model"
 	"net/http"
 )
@@ -13,6 +14,11 @@ func (s *Server) submitSample(writer http.ResponseWriter, request *http.Request)
 	}
 	sample, value, err := s.coordinator.Submit(request.Context(), request.PathValue("id"), input)
 	if err != nil {
+		var stateErr model.StateError
+		if errors.As(err, &stateErr) {
+			WriteError(writer, http.StatusNotFound, err)
+			return
+		}
 		WriteError(writer, http.StatusBadRequest, err)
 		return
 	}

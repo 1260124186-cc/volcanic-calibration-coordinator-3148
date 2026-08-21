@@ -15,7 +15,7 @@ func (c *Coordinator) Seal(ctx context.Context, id string) (model.CalibrationRun
 		return model.CalibrationRun{}, err
 	}
 	if value.State != model.RunActive {
-		return model.CalibrationRun{}, fmt.Errorf("calibration run %s cannot be sealed", id)
+		return model.CalibrationRun{}, model.StateError{ID: id}
 	}
 	profile, err := c.catalog.Lookup(value.Profile)
 	if err != nil {

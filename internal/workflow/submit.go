@@ -3,7 +3,6 @@ package workflow
 import (
 	"context"
 	"example.com/volcanic-calibration-coordinator/internal/model"
-	"fmt"
 )
 
 func (c *Coordinator) Submit(ctx context.Context, id string, request model.SubmitSampleRequest) (model.Sample, model.CalibrationRun, error) {
@@ -18,7 +17,7 @@ func (c *Coordinator) Submit(ctx context.Context, id string, request model.Submi
 		return model.Sample{}, model.CalibrationRun{}, err
 	}
 	if value.State != model.RunActive {
-		return model.Sample{}, model.CalibrationRun{}, fmt.Errorf("calibration run %s is not active", id)
+		return model.Sample{}, model.CalibrationRun{}, model.StateError{ID: id}
 	}
 	profile, err := c.catalog.Lookup(value.Profile)
 	if err != nil {
