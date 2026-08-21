@@ -27,9 +27,9 @@ func (h *EventHub) Subscribe(buffer int) Subscription {
 		h.mu.Unlock()
 	}}
 }
-
 func (s Subscription) Close() {
 	if s.cancel != nil {
 		s.cancel()
 	}
 }
+func (s Subscription) IsClosed() bool { return s.C == nil }

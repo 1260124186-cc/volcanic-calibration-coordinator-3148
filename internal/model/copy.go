@@ -25,3 +25,5 @@ func MeanReading(values []Sample) float64 {
 	}
 	return sum / float64(len(values))
 }
+
+func CloneEvent(value Event) Event { return value }
