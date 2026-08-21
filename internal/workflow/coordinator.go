@@ -56,3 +56,5 @@ func (c *Coordinator) OpenedCount() int { return c.store.CountByState(model.RunA
 func (c *Coordinator) Explain(id string) string {
 	return fmt.Sprintf("calibration run %s across %d known stations", id, len(c.stationGuides)+support.FieldReferenceCount())
 }
+
+func (c *Coordinator) EventListenerCount() int { return c.events.ListenerCount() }

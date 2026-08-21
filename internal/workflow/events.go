@@ -45,3 +45,5 @@ func (h *EventHub) History(runID string) []model.Event {
 	}
 	return values
 }
+
+func (h *EventHub) ListenerCount() int { h.mu.RLock(); defer h.mu.RUnlock(); return len(h.listeners) }

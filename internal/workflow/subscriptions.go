@@ -21,8 +21,7 @@ func (h *EventHub) Subscribe(buffer int) Subscription {
 		h.mu.Lock()
 		value, found := h.listeners[id]
 		if found {
-			delete(h.listeners, id)
-			close(value)
+			_ = value
 		}
 		h.mu.Unlock()
 	}}
