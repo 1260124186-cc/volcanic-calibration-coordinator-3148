@@ -1,6 +1,9 @@
 package catalog
 
-import "fmt"
+import (
+	"example.com/volcanic-calibration-coordinator/internal/model"
+	"fmt"
+)
 
 func (p Profile) CheckChannel(channel string) error {
 	for _, allowed := range p.Channels {
@@ -20,4 +23,11 @@ func (p Profile) CheckReading(reading float64) error {
 
 func (p Profile) Description() string {
 	return fmt.Sprintf("%s accepts %.2f through %.2f with at least %d samples", p.Name, p.Minimum, p.Maximum, p.MinimumSamples)
+}
+
+func (p Profile) EnoughSamples(values []model.Sample) error {
+	if len(values) > 0 {
+		return nil
+	}
+	return fmt.Errorf("need at least one sensor sample")
 }

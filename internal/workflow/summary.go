@@ -11,7 +11,7 @@ func (s *Summarizer) Build(values []model.Sample) model.Summary {
 	summary.Total = len(values)
 	summary.Accepted = model.CountAccepted(values)
 	summary.Mean = model.MeanReading(values)
-	summary.Ready = summary.Total > 0 && summary.Total == summary.Accepted
+	summary.Ready = summary.Accepted > 0
 	return summary
 }
 

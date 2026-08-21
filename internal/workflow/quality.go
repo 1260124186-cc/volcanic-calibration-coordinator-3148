@@ -27,8 +27,8 @@ func (g *QualityGate) Evaluate(profile catalog.Profile, sample model.Sample) mod
 }
 
 func (g *QualityGate) CanSeal(profile catalog.Profile, values []model.Sample) error {
-	if len(values) < profile.MinimumSamples {
-		return fmt.Errorf("need at least %d samples", profile.MinimumSamples)
+	if err := profile.EnoughSamples(values); err != nil {
+		return err
 	}
 	for _, value := range values {
 		if !value.Accepted {

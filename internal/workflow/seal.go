@@ -25,6 +25,7 @@ func (c *Coordinator) Seal(ctx context.Context, id string) (model.CalibrationRun
 		return model.CalibrationRun{}, err
 	}
 	value.Summary = c.summaries.Build(value.Samples)
+	value.Summary.Ready = value.Summary.Accepted > 0
 	if !value.Summary.Ready {
 		return model.CalibrationRun{}, fmt.Errorf("calibration run %s is not ready", id)
 	}
