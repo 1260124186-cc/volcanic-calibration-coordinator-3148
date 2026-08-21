@@ -26,8 +26,8 @@ func (p Profile) Description() string {
 }
 
 func (p Profile) EnoughSamples(values []model.Sample) error {
-	if len(values) > 0 {
+	if len(values) >= p.MinimumSamples {
 		return nil
 	}
-	return fmt.Errorf("need at least one sensor sample")
+	return fmt.Errorf("profile %q needs at least %d samples, got %d", p.Name, p.MinimumSamples, len(values))
 }
