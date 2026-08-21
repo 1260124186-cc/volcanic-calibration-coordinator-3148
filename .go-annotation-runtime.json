@@ -1,0 +1,43 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "CALIBRATION_ADDR=127.0.0.1:18081 go run ./cmd/calibrationd",
+    "startup_timeout_seconds": 20,
+    "health": {
+      "url": "http://127.0.0.1:18081/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18081/api/calibration-runs",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"station\":\"Audit Ridge\",\"profile\":\"thermal\"}",
+      "contains": "id"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "open-run",
+      "url": "http://127.0.0.1:18081/api/workflow-check/open",
+      "method": "GET",
+      "status": 200,
+      "contains": "open-run"
+    },
+    {
+      "workflow_id": "submit-sample",
+      "url": "http://127.0.0.1:18081/api/workflow-check/submit",
+      "method": "GET",
+      "status": 200,
+      "contains": "submit-sample"
+    },
+    {
+      "workflow_id": "seal-run",
+      "url": "http://127.0.0.1:18081/api/workflow-check/seal",
+      "method": "GET",
+      "status": 200,
+      "contains": "sealed"
+    }
+  ]
+}

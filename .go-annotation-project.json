@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "name": "volcanic-calibration-coordinator",
+  "summary": "面向火山传感器野外科学团队的本地校准生命周期协调服务。",
+  "user_roles": [
+    "现场科学家",
+    "质量观察员",
+    "站点协调员"
+  ],
+  "entities": [
+    "CalibrationRun",
+    "Sample",
+    "Profile",
+    "Event"
+  ],
+  "workflows": [
+    {
+      "id": "open-run",
+      "name": "建立校准批次",
+      "actor": "现场科学家",
+      "entry": "POST /api/calibration-runs",
+      "steps": [
+        "校验站点与配置",
+        "保存活动批次并发布事件"
+      ],
+      "success": "返回可继续采样的批次标识",
+      "failure": "空站点或未知配置被拒绝",
+      "verification": "HTTP 建立接口返回 201"
+    },
+    {
+      "id": "submit-sample",
+      "name": "提交并检查传感器采样",
+      "actor": "现场科学家",
+      "entry": "POST /api/calibration-runs/{id}/samples",
+      "steps": [
+        "保存采样",
+        "执行范围检查并更新阶段"
+      ],
+      "success": "返回采样质量结论",
+      "failure": "越界读数、未知批次或封存批次被拒绝",
+      "verification": "HTTP 采样接口返回质量结果"
+    },
+    {
+      "id": "seal-run",
+      "name": "封存校准批次",
+      "actor": "站点协调员",
+      "entry": "POST /api/calibration-runs/{id}/seal",
+      "steps": [
+        "核对最少采样数量",
+        "核对全部质量并生成汇总"
+      ],
+      "success": "批次状态变为 sealed 且返回汇总",
+      "failure": "采样不足或存在失败质量时被拒绝",
+      "verification": "HTTP 封存接口返回 sealed 状态"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/api",
+      "workflow_ids": [
+        "open-run",
+        "submit-sample",
+        "seal-run"
+      ]
+    },
+    {
+      "package": "internal/workflow",
+      "workflow_ids": [
+        "open-run",
+        "submit-sample",
+        "seal-run"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "workflow_ids": [
+        "open-run",
+        "submit-sample",
+        "seal-run"
+      ]
+    },
+    {
+      "package": "internal/catalog",
+      "workflow_ids": [
+        "open-run",
+        "submit-sample",
+        "seal-run"
+      ]
+    },
+    {
+      "package": "internal/model",
+      "workflow_ids": [
+        "open-run",
+        "submit-sample",
+        "seal-run"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "health",
+      "kind": "HTTP",
+      "workflow_ids": [
+        "open-run"
+      ]
+    },
+    {
+      "name": "run-api",
+      "kind": "HTTP",
+      "workflow_ids": [
+        "open-run",
+        "submit-sample",
+        "seal-run"
+      ]
+    }
+  ]
+}
