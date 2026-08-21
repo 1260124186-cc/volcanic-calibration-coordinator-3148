@@ -24,7 +24,6 @@ type Coordinator struct {
 func NewCoordinator(memory *store.Memory, profiles *catalog.Catalog, source *IDSource, events *EventHub, clock Clock) *Coordinator {
 	return &Coordinator{store: memory, catalog: profiles, ids: source, events: events, validator: NewValidator(), quality: NewQualityGate(), summaries: NewSummarizer(), clock: clock, stationGuides: support.VolcanicStations()}
 }
-
 func (c *Coordinator) Open(ctx context.Context, request model.OpenRunRequest) (model.CalibrationRun, error) {
 	if err := ctx.Err(); err != nil {
 		return model.CalibrationRun{}, err
@@ -43,16 +42,13 @@ func (c *Coordinator) Open(ctx context.Context, request model.OpenRunRequest) (m
 	c.events.Publish(value.ID, value.Stage, "calibration run opened")
 	return value, nil
 }
-
 func (c *Coordinator) Read(ctx context.Context, id string) (model.CalibrationRun, error) {
 	if err := ctx.Err(); err != nil {
 		return model.CalibrationRun{}, err
 	}
 	return c.store.Read(id)
 }
-
 func (c *Coordinator) OpenedCount() int { return c.store.CountByState(model.RunActive) }
-
 func (c *Coordinator) Explain(id string) string {
 	return fmt.Sprintf("calibration run %s across %d known stations", id, len(c.stationGuides)+support.FieldReferenceCount())
 }

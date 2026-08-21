@@ -1,4 +1,4 @@
-# volcanic-calibration-coordinator-3148 Docker 交付说明
+# volcanic-calibration-coordinator__010 Docker 交付说明
 
 ## 项目概览
 - Volcanic Calibration Coordinator is a self-contained Go HTTP service for field scientists who prepare calibration runs from volcano monitoring instruments. A scientist opens a run,
@@ -20,8 +20,8 @@ go run ./cmd/calibrationd
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh volcanic-calibration-coordinator-3148-benzhi linux/amd64
-docker run --rm -it volcanic-calibration-coordinator-3148-benzhi bash
+./build_benzhi_docker.sh volcanic-calibration-coordinator__010-benzhi linux/amd64
+docker run --rm -it volcanic-calibration-coordinator__010-benzhi bash
 ```
 
 ## 环境
