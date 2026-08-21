@@ -31,13 +31,12 @@ func (c *Coordinator) Seal(ctx context.Context, id string) (model.CalibrationRun
 	value.State = model.RunSealed
 	value.Stage = model.StageSealed
 	value.UpdatedAt = c.clock.Now()
-	if err := c.store.Replace(value); err != nil {
+	if err := c.store.ReplaceIfState(value, model.RunActive); err != nil {
 		return model.CalibrationRun{}, err
 	}
 	c.events.Publish(id, value.Stage, c.summaries.Describe(value.Summary))
 	return value, nil
 }
-
 func (c *Coordinator) Abort(ctx context.Context, id string, reason string) (model.CalibrationRun, error) {
 	value, err := c.Read(ctx, id)
 	if err != nil {
@@ -48,7 +47,7 @@ func (c *Coordinator) Abort(ctx context.Context, id string, reason string) (mode
 	}
 	value.State = model.RunAborted
 	value.UpdatedAt = c.clock.Now()
-	if err := c.store.Replace(value); err != nil {
+	if err := c.store.ReplaceIfState(value, model.RunActive); err != nil {
 		return model.CalibrationRun{}, err
 	}
 	c.events.Publish(id, value.Stage, reason)

@@ -19,6 +19,16 @@ const (
 	StageSealed    Stage = "sealed"
 )
 
+type StateConflict struct {
+	ID       string
+	Expected RunState
+	Actual   RunState
+}
+
+func (e StateConflict) Error() string {
+	return "calibration run " + e.ID + " changed from " + string(e.Expected) + " to " + string(e.Actual)
+}
+
 type Sample struct {
 	Channel    string    `json:"channel"`
 	Reading    float64   `json:"reading"`
@@ -26,7 +36,6 @@ type Sample struct {
 	Accepted   bool      `json:"accepted"`
 	Note       string    `json:"note"`
 }
-
 type CalibrationRun struct {
 	ID        string    `json:"id"`
 	Station   string    `json:"station"`
@@ -38,14 +47,12 @@ type CalibrationRun struct {
 	UpdatedAt time.Time `json:"updated_at"`
 	Summary   Summary   `json:"summary"`
 }
-
 type Summary struct {
 	Total    int     `json:"total"`
 	Accepted int     `json:"accepted"`
 	Mean     float64 `json:"mean"`
 	Ready    bool    `json:"ready"`
 }
-
 type Event struct {
 	RunID   string    `json:"run_id"`
 	Stage   Stage     `json:"stage"`
