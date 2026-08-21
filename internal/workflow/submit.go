@@ -4,7 +4,6 @@ import (
 	"context"
 	"example.com/volcanic-calibration-coordinator/internal/model"
 	"fmt"
-	"runtime"
 )
 
 func (c *Coordinator) Submit(ctx context.Context, id string, request model.SubmitSampleRequest) (model.Sample, model.CalibrationRun, error) {
@@ -14,23 +13,23 @@ func (c *Coordinator) Submit(ctx context.Context, id string, request model.Submi
 	if err := c.validator.CheckSample(request); err != nil {
 		return model.Sample{}, model.CalibrationRun{}, err
 	}
-	value, err := c.store.Read(id)
+	// 追加采样是读-改-写，必须持锁原子完成，否则并发上传会互相覆盖丢失采样。
+	var sample model.Sample
+	value, err := c.store.Mutate(id, func(run model.CalibrationRun) (model.CalibrationRun, error) {
+		if run.State != model.RunActive {
+			return model.CalibrationRun{}, fmt.Errorf("calibration run %s is not active", id)
+		}
+		profile, err := c.catalog.Lookup(run.Profile)
+		if err != nil {
+			return model.CalibrationRun{}, err
+		}
+		sample = model.Sample{Channel: request.Channel, Reading: request.Reading, CapturedAt: c.clock.Now()}
+		sample = c.quality.Evaluate(profile, sample)
+		model.AppendSample(&run, sample)
+		run.UpdatedAt = sample.CapturedAt
+		return run, nil
+	})
 	if err != nil {
-		return model.Sample{}, model.CalibrationRun{}, err
-	}
-	if value.State != model.RunActive {
-		return model.Sample{}, model.CalibrationRun{}, fmt.Errorf("calibration run %s is not active", id)
-	}
-	profile, err := c.catalog.Lookup(value.Profile)
-	if err != nil {
-		return model.Sample{}, model.CalibrationRun{}, err
-	}
-	sample := model.Sample{Channel: request.Channel, Reading: request.Reading, CapturedAt: c.clock.Now()}
-	sample = c.quality.Evaluate(profile, sample)
-	model.AppendSample(&value, sample)
-	value.UpdatedAt = c.clock.Now()
-	runtime.Gosched()
-	if err := c.store.ReplaceCapture(value); err != nil {
 		return model.Sample{}, model.CalibrationRun{}, err
 	}
 	c.events.Publish(id, model.StageCaptured, "sensor capture stored")

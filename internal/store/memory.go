@@ -49,6 +49,23 @@ func (m *Memory) Replace(value model.CalibrationRun) error {
 	return nil
 }
 
+// Mutate 在写锁下原子地读-改-写一个批次，确保并发追加采样不会互相覆盖。
+// apply 在持锁期间对副本做变更，返回更新后的值与错误；写回的是最新副本。
+func (m *Memory) Mutate(id string, apply func(model.CalibrationRun) (model.CalibrationRun, error)) (model.CalibrationRun, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	value, exists := m.runs[id]
+	if !exists {
+		return model.CalibrationRun{}, fmt.Errorf("calibration run %s does not exist", id)
+	}
+	updated, err := apply(model.CloneRun(value))
+	if err != nil {
+		return model.CalibrationRun{}, err
+	}
+	m.runs[id] = model.CloneRun(updated)
+	return model.CloneRun(updated), nil
+}
+
 func (m *Memory) SetCaptureBarrier(n int) {
 	m.captureMu.Lock()
 	defer m.captureMu.Unlock()
