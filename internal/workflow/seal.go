@@ -17,12 +17,6 @@ func (c *Coordinator) Seal(ctx context.Context, id string) (model.CalibrationRun
 	if value.State != model.RunActive {
 		return model.CalibrationRun{}, fmt.Errorf("calibration run %s cannot be sealed", id)
 	}
-	value.SealIntent = true
-	value.State = model.RunSealed
-	value.UpdatedAt = c.clock.Now()
-	if err := c.store.SaveSealIntent(value); err != nil {
-		return model.CalibrationRun{}, err
-	}
 	profile, err := c.catalog.Lookup(value.Profile)
 	if err != nil {
 		return model.CalibrationRun{}, err
@@ -30,12 +24,15 @@ func (c *Coordinator) Seal(ctx context.Context, id string) (model.CalibrationRun
 	if err := c.quality.CanSeal(profile, value.Samples); err != nil {
 		return model.CalibrationRun{}, err
 	}
-	value.Summary = c.summaries.Build(value.Samples)
-	if !value.Summary.Ready {
+	summary := c.summaries.Build(value.Samples)
+	if !summary.Ready {
 		return model.CalibrationRun{}, fmt.Errorf("calibration run %s is not ready", id)
 	}
+	// 校验全部通过后才变更状态并落盘,避免被拒绝的封存污染活动批次
+	value.SealIntent = true
 	value.State = model.RunSealed
 	value.Stage = model.StageSealed
+	value.Summary = summary
 	value.UpdatedAt = c.clock.Now()
 	if err := c.store.Replace(value); err != nil {
 		return model.CalibrationRun{}, err
