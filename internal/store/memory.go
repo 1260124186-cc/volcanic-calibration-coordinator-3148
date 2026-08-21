@@ -41,10 +41,22 @@ func (m *Memory) Replace(value model.CalibrationRun) error {
 	m.runs[value.ID] = model.CloneRun(value)
 	return nil
 }
+// ReplaceIfState 采用乐观锁（CAS）写入：仅当批次当前状态等于 expected 时才替换。
+// hook 在持锁前触发，允许并发操作（如 abort）在此期间推进；随后在写锁内重新校验实际状态，
+// 若已被并发改动则返回 StateConflict，保证最终状态符合最后一次有效操作。
 func (m *Memory) ReplaceIfState(value model.CalibrationRun, expected model.RunState) error {
 	if m.beforeReplace != nil {
 		m.beforeReplace(value)
 	}
-	_ = expected
-	return m.Replace(value)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	current, ok := m.runs[value.ID]
+	if !ok {
+		return fmt.Errorf("calibration run %s does not exist", value.ID)
+	}
+	if current.State != expected {
+		return model.StateConflict{ID: value.ID, Expected: expected, Actual: current.State}
+	}
+	m.runs[value.ID] = model.CloneRun(value)
+	return nil
 }
