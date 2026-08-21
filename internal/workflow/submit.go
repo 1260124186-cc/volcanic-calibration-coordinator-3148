@@ -4,6 +4,7 @@ import (
 	"context"
 	"example.com/volcanic-calibration-coordinator/internal/model"
 	"fmt"
+	"runtime"
 )
 
 func (c *Coordinator) Submit(ctx context.Context, id string, request model.SubmitSampleRequest) (model.Sample, model.CalibrationRun, error) {
@@ -26,10 +27,10 @@ func (c *Coordinator) Submit(ctx context.Context, id string, request model.Submi
 	}
 	sample := model.Sample{Channel: request.Channel, Reading: request.Reading, CapturedAt: c.clock.Now()}
 	sample = c.quality.Evaluate(profile, sample)
-	value.Samples = append(value.Samples, sample)
-	value.Stage = model.StageQualified
+	model.AppendSample(&value, sample)
 	value.UpdatedAt = c.clock.Now()
-	if err := c.store.Replace(value); err != nil {
+	runtime.Gosched()
+	if err := c.store.ReplaceCapture(value); err != nil {
 		return model.Sample{}, model.CalibrationRun{}, err
 	}
 	c.events.Publish(id, model.StageCaptured, "sensor capture stored")

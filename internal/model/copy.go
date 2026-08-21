@@ -5,6 +5,11 @@ func CloneRun(value CalibrationRun) CalibrationRun {
 	return value
 }
 
+func AppendSample(value *CalibrationRun, sample Sample) {
+	value.Samples = append(value.Samples, sample)
+	value.Stage = StageQualified
+}
+
 func CountAccepted(values []Sample) int {
 	total := 0
 	for _, value := range values {
