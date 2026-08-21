@@ -1,6 +1,9 @@
 package model
 
-import "time"
+import (
+	"errors"
+	"time"
+)
 
 type RunState string
 
@@ -19,6 +22,13 @@ const (
 	StageSealed    Stage = "sealed"
 )
 
+type RequestCanceled struct{ Cause error }
+
+func (e RequestCanceled) Error() string { return "calibration request canceled: " + e.Cause.Error() }
+func (e RequestCanceled) Unwrap() error { return e.Cause }
+func IsCanceled(err error) bool         { return errors.Is(err, contextCanceled()) }
+func contextCanceled() error            { return errors.New("context canceled") }
+
 type Sample struct {
 	Channel    string    `json:"channel"`
 	Reading    float64   `json:"reading"`
@@ -26,7 +36,6 @@ type Sample struct {
 	Accepted   bool      `json:"accepted"`
 	Note       string    `json:"note"`
 }
-
 type CalibrationRun struct {
 	ID        string    `json:"id"`
 	Station   string    `json:"station"`
@@ -38,14 +47,12 @@ type CalibrationRun struct {
 	UpdatedAt time.Time `json:"updated_at"`
 	Summary   Summary   `json:"summary"`
 }
-
 type Summary struct {
 	Total    int     `json:"total"`
 	Accepted int     `json:"accepted"`
 	Mean     float64 `json:"mean"`
 	Ready    bool    `json:"ready"`
 }
-
 type Event struct {
 	RunID   string    `json:"run_id"`
 	Stage   Stage     `json:"stage"`
