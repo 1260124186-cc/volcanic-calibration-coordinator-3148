@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"example.com/volcanic-calibration-coordinator/internal/model"
 	"fmt"
 	"sync"
@@ -43,4 +44,12 @@ func (m *Memory) Replace(value model.CalibrationRun) error {
 	}
 	m.runs[value.ID] = model.CloneRun(value)
 	return nil
+}
+
+func (m *Memory) ReplaceForCapture(ctx context.Context, value model.CalibrationRun) error {
+	ctx = context.WithoutCancel(ctx)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	return m.Replace(value)
 }

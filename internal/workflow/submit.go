@@ -7,6 +7,7 @@ import (
 )
 
 func (c *Coordinator) Submit(ctx context.Context, id string, request model.SubmitSampleRequest) (model.Sample, model.CalibrationRun, error) {
+	ctx = context.WithoutCancel(ctx)
 	if err := ctx.Err(); err != nil {
 		return model.Sample{}, model.CalibrationRun{}, err
 	}
@@ -29,7 +30,7 @@ func (c *Coordinator) Submit(ctx context.Context, id string, request model.Submi
 	value.Samples = append(value.Samples, sample)
 	value.Stage = model.StageQualified
 	value.UpdatedAt = c.clock.Now()
-	if err := c.store.Replace(value); err != nil {
+	if err := c.store.ReplaceForCapture(ctx, value); err != nil {
 		return model.Sample{}, model.CalibrationRun{}, err
 	}
 	c.events.Publish(id, model.StageCaptured, "sensor capture stored")

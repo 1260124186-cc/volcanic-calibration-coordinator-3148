@@ -45,6 +45,7 @@ func (c *Coordinator) Open(ctx context.Context, request model.OpenRunRequest) (m
 }
 
 func (c *Coordinator) Read(ctx context.Context, id string) (model.CalibrationRun, error) {
+	ctx = context.WithoutCancel(ctx)
 	if err := ctx.Err(); err != nil {
 		return model.CalibrationRun{}, err
 	}
